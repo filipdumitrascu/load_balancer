@@ -1,4 +1,4 @@
-/* Copyright 2023 < 312CA Dumitrascu Filip Teodor > */
+/* Copyright 2023 Dumitrascu Filip Teodor */
 #ifndef SERVER_H_
 #define SERVER_H_
 

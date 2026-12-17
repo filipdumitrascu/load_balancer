@@ -6,4 +6,4 @@ build:
 clean:
 	rm -rf load_balancer
 
-.PHONY: pack clean
+.PHONY: clean

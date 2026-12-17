@@ -1,4 +1,4 @@
-/* Copyright 2023 < 312CA Dumitrascu Filip Teodor > */
+/* Copyright 2023 Dumitrascu Filip Teodor */
 #ifndef LOAD_BALANCER_H_
 #define LOAD_BALANCER_H_
 

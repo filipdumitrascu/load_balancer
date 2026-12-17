@@ -1,4 +1,4 @@
-/* Copyright 2023 < 312CA Dumitrascu Filip Teodor > */
+/* Copyright 2023 Dumitrascu Filip Teodor */
 #ifndef UTILS_H_
 #define UTILS_H_
 

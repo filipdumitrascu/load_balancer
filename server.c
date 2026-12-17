@@ -1,4 +1,4 @@
-/* Copyright 2023 < 312CA Dumitrascu Filip Teodor > */
+/* Copyright 2023 Dumitrascu Filip Teodor */
 #include <stdlib.h>
 #include <string.h>
 
