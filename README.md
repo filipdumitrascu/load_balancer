@@ -69,6 +69,7 @@ Key mango not present.
 Adding server 2 moved only `kiwi` (from server 1 to server 2), and removing server 0 moved only
 its own keys: `grape` went to server 1.
 
+
 ## Possible improvements
 
 - Finding the server for a key scans the ring linearly; a binary search would make lookups O(log n).
