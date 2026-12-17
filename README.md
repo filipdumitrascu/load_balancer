@@ -1,64 +1,75 @@
-# Load Balancer
+# load_balancer
 
-The program is based on performing operations within an array of hashtables
-implemented by consistent hashing. Each time a server is added/removed from the load balancer, the least possible number of keys (objects) are rebalanced.
+A key-value load balancer in C based on **consistent hashing**. Servers and keys are placed
+on a sorted hash ring, and each key is stored on the first server clockwise from its hash.
+When a server joins or leaves, only the keys in its arc of the ring are moved, not the whole dataset.
 
-#### Contributor: Dumitrascu Filip-Teodor
+This is a single-process simulation of the distribution logic (no networking): each "server"
+is an in-memory hash table.
 
-## Content
-1. [Program interaction](#program-interaction)
-2. [Load Balancer commands](#load-balancer-commands)
-3. [Server commands](#server-commands)
+## How it works
 
+- **Hash ring:** a sorted array of server labels. Each key goes to the first label with a
+  greater hash, wrapping around to the first server at the end of the ring.
+- **Virtual nodes:** every server is added **3 times** (labels `id`, `id + 100000`, `id + 200000`)
+  so that keys spread more evenly across servers.
+- **Adding a server:** it takes over only the keys from the next server on the ring whose hash falls before it.
+- **Removing a server:** its keys move to the next different server on the ring.
+- **Storage:** each server is a hash table with 100 buckets and separate chaining.
+- **Hash functions:** djb2 for string keys and an integer mixing hash for server labels.
 
-## Program interaction
-The program reads from a file the requests to be applied on the balancer.
-These are the commands that can be applied on the load balancer 
+## Build and run
 
+```bash
+make build
+./load_balancer input.txt
+```
 
-## Load Balancer commands 
+## Commands
 
-### loader_add_server() 
-Adds a new server to the system. For better key balancing accuracy adds each server 3 times using replicas. At each addition, the keys of the next server on the hashring are taken into account so that if the hash of the server wanted to add is higher than the hash of some keys of the next server on the hashring, they are moved with the addition.
+| Command | Effect |
+|---|---|
+| `add_server <id>` | add a server (with its 3 virtual nodes) and rebalance the affected keys |
+| `remove_server <id>` | remove a server and move its keys to the next server on the ring |
+| `store "<key>" "<value>"` | store a key-value pair |
+| `retrieve "<key>"` | print the value and the server that holds it |
 
-### load_remove_server() 
-Removes a specific server from the system. This way, all the keys are moved to the first server which has a different server id. Because an array is not circular, special cases are treated:
+## Example
 
-- When a key to be added has a higher hash than the last server (which is
-assumed to have the highest hash, the hashring being sorted ascending). In this case, stores the key on the first server.
-    
-- When a server is added last on the hashring, only the keys of the first server that have the hash higher than this one are taken. The rest remain on
-the first server.
+Input:
+```
+add_server 0
+add_server 1
+store "apple" "red"
+store "banana" "yellow"
+store "grape" "purple"
+store "kiwi" "green"
+add_server 2
+retrieve "apple"
+retrieve "banana"
+remove_server 0
+retrieve "grape"
+retrieve "kiwi"
+retrieve "mango"
+```
 
-### load_store()
-Stores the key-value pair inside the system. Firstly selects on which server to store the key and then call the server_store function to store it.
+Output:
+```
+Stored red on server 0.
+Stored yellow on server 0.
+Stored purple on server 0.
+Stored green on server 1.
+Retrieved red from server 0.
+Retrieved yellow from server 0.
+Retrieved purple from server 1.
+Retrieved green from server 2.
+Key mango not present.
+```
 
-### load_retrieve() 
-Gets a value associated with the key. Firstly selects from which server to retrieve the key and then call the server_retrieve function to retrieve it.
+Adding server 2 moved only `kiwi` (from server 1 to server 2), and removing server 0 moved only
+its own keys: `grape` went to server 1.
 
-### free_load_balancer()
-Frees the memory of every field that is related to the load balancer starting with the hashtables and after it the hashring.
+## Possible improvements
 
-
-## Server commands
-
-### init_server_memory() 
-Initializes the memory for a new server struct and returns a pointer to it.
-
-### free_server_memory()
-Frees the memory used by the server.
-
-### server_store() 
-Stores a key-value pair to the server.
-
-### server_remove() 
-Removes a key-pair value from the server.
-
-### server_retrieve() 
-Gets the value associated with the key.
-
-### server_retrieve_all() 
-Gets all key-value pairs associated from the server.
-
-### init_load_balancer()
-Initializes the memory for a new load balancer and its fields and returns a pointer to it.
+- Finding the server for a key scans the ring linearly; a binary search would make lookups O(log n).
+- More virtual nodes per server would give a more even key distribution.
